@@ -32,7 +32,7 @@ singularity exec --nv --cleanenv \
     --env ATTN_BACKEND=flash-attn \
     --env SPCONV_ALGO=native \
     ~/images/trellis.sif \
-    /opt/conda/bin/python example_time.py
+    /opt/conda/bin/python example_time.py "$@"
 
 EXIT_CODE=$?
 

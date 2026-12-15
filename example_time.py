@@ -1,5 +1,37 @@
+import argparse
 import os
 import time
+from pathlib import Path
+
+
+def parse_output_paths():
+    parser = argparse.ArgumentParser(description="Generate and time TRELLIS image-to-3D outputs.")
+    parser.add_argument("--output-dir", type=Path, default=Path("experiments_HPC"),
+                        help="Output directory (default: experiments_HPC)")
+    parser.add_argument("--name", default="sphere_0", help="Shared filename stem (default: sphere_0)")
+    suffixes = {
+        "gs_video": "_gs.mp4",
+        "rf_video": "_rf.mp4",
+        "mesh_video": "_mesh.mp4",
+        "glb": ".glb",
+        "ply": ".ply",
+    }
+    for key, suffix in suffixes.items():
+        parser.add_argument("--" + key.replace("_", "-"), metavar="FILE",
+                            help=f"Override <name>{suffix}")
+    args = parser.parse_args()
+    paths = {
+        key: args.output_dir / (getattr(args, key) or args.name + suffix)
+        for key, suffix in suffixes.items()
+    }
+    if len({path.resolve() for path in paths.values()}) != len(paths):
+        parser.error("Each output must have a distinct path.")
+    for path in paths.values():
+        path.parent.mkdir(parents=True, exist_ok=True)
+    return paths
+
+
+paths = parse_output_paths()
 import torch
 import imageio
 
@@ -96,7 +128,7 @@ timings["gaussian_render"] = stop_timer(
 t = start_timer()
 
 imageio.mimsave(
-    "experiments_HPC/sphere_0_gs.mp4",
+    str(paths["gs_video"]),
     video,
     fps=30
 )
@@ -125,7 +157,7 @@ timings["radiance_field_render"] = stop_timer(
 t = start_timer()
 
 imageio.mimsave(
-    "experiments_HPC/sphere_0_rf.mp4",
+    str(paths["rf_video"]),
     video,
     fps=30
 )
@@ -154,7 +186,7 @@ timings["mesh_render"] = stop_timer(
 t = start_timer()
 
 imageio.mimsave(
-    "experiments_HPC/sphere_0_mesh.mp4",
+    str(paths["mesh_video"]),
     video,
     fps=30
 )
@@ -188,7 +220,7 @@ timings["glb_generation"] = stop_timer(
 # ---------------------------------------------------------
 t = start_timer()
 
-glb.export("experiments_HPC/sphere_0.glb")
+glb.export(str(paths["glb"]))
 
 timings["glb_export"] = stop_timer(
     t,
@@ -202,7 +234,7 @@ timings["glb_export"] = stop_timer(
 t = start_timer()
 
 outputs["gaussian"][0].save_ply(
-    "experiments_HPC/sphere_0.ply"
+    str(paths["ply"])
 )
 
 timings["ply_save"] = stop_timer(
