@@ -4,8 +4,10 @@ import time
 from pathlib import Path
 
 
-def parse_output_paths():
+def parse_paths():
     parser = argparse.ArgumentParser(description="Generate and time TRELLIS image-to-3D outputs.")
+    parser.add_argument("--image", type=Path, default=Path("assets/example_image/sphere_0.png"),
+                        help="Input image path (default: %(default)s)")
     parser.add_argument("--output-dir", type=Path, default=Path("experiments_HPC"),
                         help="Output directory (default: experiments_HPC)")
     parser.add_argument("--name", default="sphere_0", help="Shared filename stem (default: sphere_0)")
@@ -28,10 +30,10 @@ def parse_output_paths():
         parser.error("Each output must have a distinct path.")
     for path in paths.values():
         path.parent.mkdir(parents=True, exist_ok=True)
-    return paths
+    return args.image, paths
 
 
-paths = parse_output_paths()
+image_path, paths = parse_paths()
 import torch
 import imageio
 
@@ -88,7 +90,7 @@ timings["model_to_gpu"] = stop_timer(t, "Move model to GPU")
 # ---------------------------------------------------------
 t = start_timer()
 
-image = Image.open("assets/example_image/sphere_0.png")
+image = Image.open(image_path)
 
 timings["image_loading"] = stop_timer(t, "Image loading")
 
