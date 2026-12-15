@@ -32,7 +32,10 @@ singularity exec --nv --cleanenv \
     --env ATTN_BACKEND=flash-attn \
     --env SPCONV_ALGO=native \
     ~/images/trellis.sif \
-    /opt/conda/bin/python example_time.py "$@"
+    /opt/conda/bin/python example_time.py \
+    --image data/input_images/wayback_001.png \
+    --name wayback_001\
+    --output-dir Trellis_image_outputs/wayback_001\
 
 EXIT_CODE=$?
 
